@@ -14,7 +14,7 @@ A full-stack **Job & Application Tracker Portal** built with **Laravel 13**, **V
 1. **Clone the repository**
 
     ```bash
-    git clone <your-repo-url>
+    git clone https://github.com/imtiazaly/placement-job-portal.git
     cd placement-job-portal
     ```
 
