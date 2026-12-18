@@ -190,3 +190,56 @@ erDiagram
 | `application_status_histories` | `idx_hist_app_time`             | `(application_id, created_at)`                  | Chronological status timeline for an application                                       |
 | `notifications`                | `idx_notif_user_unread`         | `(user_id, read_at, created_at)`                | Unread notification badge count & inbox feed                                           |
 | `activity_logs`                | `idx_act_subject`               | `(subject_type, subject_id, created_at)`        | Admin audit trail lookup for a specific entity                                         |
+
+
+---
+
+## 3. System Architecture & RBAC
+
+### 3.1 Layered Request Flow
+
+```mermaid
+flowchart LR
+    Client["Browser (Vue 3 + Inertia) / API Client"] --> Router{"Laravel Router"}
+    Router -->|"web.php (Session + CSRF)"| WebCtrl["Web Controller"]
+    Router -->|"api.php /api/v1 (Sanctum + Throttle)"| ApiCtrl["API v1 Controller"]
+
+    WebCtrl --> Req["FormRequest (Validation)"]
+    ApiCtrl --> Req
+
+    Req --> Pol["Laravel Policy (RBAC + Ownership)"]
+    Pol --> Svc["Service Class (DB::transaction)"]
+
+    Svc --> DB[("MySQL / SQLite")]
+    Svc --> Queue["Queued Job (Notifications / Audit)"]
+
+    Svc -->|"Inertia::render + Props"| Vue["Vue 3 Page Components"]
+    Svc -->|"API Resource"| JSON["JSON Response"]
+```
+
+### 3.2 Separation of Concerns
+- **Inertia Web Routes (`routes/web.php`):** Handle browser sessions, CSRF protection, and return `Inertia::render('Pages/...')` responses with typed props.
+- **Versioned REST API (`routes/api.php`, `/api/v1/*`):** Stateless token auth (Laravel Sanctum), rate-limited, returning standardized `JsonResource` payloads so mobile/external clients share the exact same domain rules.
+- **FormRequests (`app/Http/Requests`):** Isolate input validation and payload sanitization before controllers execute.
+- **Policies (`app/Policies`):** Enforce role-based and ownership-based authorization (e.g., an Employer can only update opportunities belonging to `companies.owner_id === auth()->id()`).
+- **Services (`app/Services`):** Encapsulate domain workflows (e.g., `ApplicationService::apply()`, `ApplicationService::transitionStatus()`) inside `DB::transaction()`, ensuring `applications` and `application_status_histories` never drift out of sync.
+- **Queued Jobs (`app/Jobs`):** Offload slow side effects—such as sending email alerts, writing `notifications`, and recording `activity_logs`—to background workers so HTTP responses remain fast.
+- **Vue 3 Frontend (`resources/js/{pages,components,composables,layouts}`):** Uses Inertia `useForm` for form submissions/validation errors, reusable composables for filtering/pagination, and role-aware layouts.
+
+### 3.3 RBAC Permission Matrix
+
+| Resource / Action | Candidate | Employer | Admin | Policy / Ownership Rule |
+|-------------------|:---------:|:--------:|:-----:|------------------------|
+| Browse published opportunities | Yes | Yes | Yes | Public / authenticated read on `status = published` |
+| Manage own candidate profile & skills | Yes | No | No | `candidate_profiles.user_id === user.id` |
+| Search discoverable candidate profiles | No | Yes | Yes | Only `is_open_to_work = true` for Employers |
+| Create / edit own company profile | No | Yes | Yes | `companies.owner_id === user.id` |
+| Verify / suspend a company | No | No | Yes | Admin-only moderation action |
+| Create / edit / close opportunity | No | Yes | Yes | `opportunity.company.owner_id === user.id` |
+| Moderate / unpublish any opportunity | No | No | Yes | Admin-only moderation action |
+| Submit job application | Yes | No | No | Opportunity must be `published` & before `deadline_at`; DB unique key prevents duplicates |
+| View & withdraw own application | Yes | No | No | `application.candidate_id === user.id` |
+| View received applications & transition status | No | Yes | Yes | `application.opportunity.company.owner_id === user.id` |
+| View application status history | Yes (own) | Yes (own job) | Yes | Scoped to application participants + Admin |
+| Manage global `skills` taxonomy | No | No | Yes | Admin-only CRUD |
+| View `activity_logs` | No | No | Yes | Admin-only audit access |
