@@ -191,7 +191,6 @@ erDiagram
 | `notifications`                | `idx_notif_user_unread`         | `(user_id, read_at, created_at)`                | Unread notification badge count & inbox feed                                           |
 | `activity_logs`                | `idx_act_subject`               | `(subject_type, subject_id, created_at)`        | Admin audit trail lookup for a specific entity                                         |
 
-
 ---
 
 ## 3. System Architecture & RBAC
@@ -218,6 +217,7 @@ flowchart LR
 ```
 
 ### 3.2 Separation of Concerns
+
 - **Inertia Web Routes (`routes/web.php`):** Handle browser sessions, CSRF protection, and return `Inertia::render('Pages/...')` responses with typed props.
 - **Versioned REST API (`routes/api.php`, `/api/v1/*`):** Stateless token auth (Laravel Sanctum), rate-limited, returning standardized `JsonResource` payloads so mobile/external clients share the exact same domain rules.
 - **FormRequests (`app/Http/Requests`):** Isolate input validation and payload sanitization before controllers execute.
@@ -228,18 +228,54 @@ flowchart LR
 
 ### 3.3 RBAC Permission Matrix
 
-| Resource / Action | Candidate | Employer | Admin | Policy / Ownership Rule |
-|-------------------|:---------:|:--------:|:-----:|------------------------|
-| Browse published opportunities | Yes | Yes | Yes | Public / authenticated read on `status = published` |
-| Manage own candidate profile & skills | Yes | No | No | `candidate_profiles.user_id === user.id` |
-| Search discoverable candidate profiles | No | Yes | Yes | Only `is_open_to_work = true` for Employers |
-| Create / edit own company profile | No | Yes | Yes | `companies.owner_id === user.id` |
-| Verify / suspend a company | No | No | Yes | Admin-only moderation action |
-| Create / edit / close opportunity | No | Yes | Yes | `opportunity.company.owner_id === user.id` |
-| Moderate / unpublish any opportunity | No | No | Yes | Admin-only moderation action |
-| Submit job application | Yes | No | No | Opportunity must be `published` & before `deadline_at`; DB unique key prevents duplicates |
-| View & withdraw own application | Yes | No | No | `application.candidate_id === user.id` |
-| View received applications & transition status | No | Yes | Yes | `application.opportunity.company.owner_id === user.id` |
-| View application status history | Yes (own) | Yes (own job) | Yes | Scoped to application participants + Admin |
-| Manage global `skills` taxonomy | No | No | Yes | Admin-only CRUD |
-| View `activity_logs` | No | No | Yes | Admin-only audit access |
+| Resource / Action                              | Candidate |   Employer    | Admin | Policy / Ownership Rule                                                                   |
+| ---------------------------------------------- | :-------: | :-----------: | :---: | ----------------------------------------------------------------------------------------- |
+| Browse published opportunities                 |    Yes    |      Yes      |  Yes  | Public / authenticated read on `status = published`                                       |
+| Manage own candidate profile & skills          |    Yes    |      No       |  No   | `candidate_profiles.user_id === user.id`                                                  |
+| Search discoverable candidate profiles         |    No     |      Yes      |  Yes  | Only `is_open_to_work = true` for Employers                                               |
+| Create / edit own company profile              |    No     |      Yes      |  Yes  | `companies.owner_id === user.id`                                                          |
+| Verify / suspend a company                     |    No     |      No       |  Yes  | Admin-only moderation action                                                              |
+| Create / edit / close opportunity              |    No     |      Yes      |  Yes  | `opportunity.company.owner_id === user.id`                                                |
+| Moderate / unpublish any opportunity           |    No     |      No       |  Yes  | Admin-only moderation action                                                              |
+| Submit job application                         |    Yes    |      No       |  No   | Opportunity must be `published` & before `deadline_at`; DB unique key prevents duplicates |
+| View & withdraw own application                |    Yes    |      No       |  No   | `application.candidate_id === user.id`                                                    |
+| View received applications & transition status |    No     |      Yes      |  Yes  | `application.opportunity.company.owner_id === user.id`                                    |
+| View application status history                | Yes (own) | Yes (own job) |  Yes  | Scoped to application participants + Admin                                                |
+| Manage global `skills` taxonomy                |    No     |      No       |  Yes  | Admin-only CRUD                                                                           |
+| View `activity_logs`                           |    No     |      No       |  Yes  | Admin-only audit access                                                                   |
+
+---
+
+## 4. 6-Week Implementation Plan, Risks & Synthetic Dataset
+
+### 4.1 6-Week Technical Roadmap
+
+| Week       | Focus Area                            | Key Deliverables                                                                                                                                              |
+| ---------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Week 1** | Foundation & Architecture             | Laravel 13 + Vue 3 + Inertia + Tailwind bootstrap, CI pipeline (`composer ci:check`), PR template, and `docs/ARCHITECTURE.md` (TDD/ERD/RBAC).                 |
+| **Week 2** | Core Schema, Auth & Profiles          | 3NF migrations with composite unique keys & indexes, role-based auth (`candidate`, `employer`, `admin`), Candidate Profile & Company Profile CRUD + Policies. |
+| **Week 3** | Skills & Opportunity Engine           | `skills` taxonomy, Opportunity CRUD (`draft` → `published` → `paused`/`closed`), `OpportunityService`, and indexed search/filtering UI in Vue 3.              |
+| **Week 4** | Applications & Pipeline               | Duplicate-safe `ApplicationService::apply()`, immutable `application_status_histories`, Employer applicant pipeline UI, and Candidate application tracker.    |
+| **Week 5** | Async Notifications, Admin & API v1   | Queued notification jobs + in-app inbox, Admin company verification & opportunity moderation, and versioned `/api/v1` endpoints with Sanctum + feature tests. |
+| **Week 6** | Stretch Features, Hardening & Release | Candidate Talent Search (Employer), `activity_logs` audit viewer, query/N+1 optimization, full test coverage & final QA.                                      |
+
+### 4.2 Key Technical Risks & Mitigations
+
+| Risk                                  | Impact                                                                   | Mitigation                                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Double-apply race condition**       | Candidate submits two concurrent requests for the same job.              | Enforce `UNIQUE(opportunity_id, candidate_id)` in DB and catch `UniqueConstraintViolationException` cleanly in `ApplicationService`.    |
+| **Cross-tenant data leaks**           | Employer views or modifies another company's opportunities/applications. | Enforce strict `Policy` ownership checks on every controller action and scope Eloquent queries to `company_id`.                         |
+| **N+1 queries on search & pipeline**  | Slow response times as opportunities and applications grow.              | Use eager loading (`with(['company', 'skills'])`), composite indexes, and `Model::preventLazyLoading()` in non-production environments. |
+| **CI (SQLite) vs Prod (MySQL) drift** | Migrations or queries behave differently between CI and MySQL 8.         | Avoid MySQL-only raw SQL in migrations; use standard Laravel Schema Builder types and run `composer ci:check` on every PR.              |
+| **Slow HTTP requests from emails**    | Application submission/status updates block the user response.           | Dispatch notifications and audit logging to Laravel Queues (`ShouldQueue`) inside `DB::afterCommit()`.                                  |
+
+### 4.3 Synthetic Dataset Plan (Factories & Seeders)
+
+To support reproducible local development, UI demos, and automated feature tests, a deterministic `DatabaseSeeder` will populate:
+
+- **Users:** 1 Admin, 5 Employers, 20 Candidates (known demo credentials in local seeder only).
+- **Skills:** 25 normalized tech/business skills (e.g., `Laravel`, `Vue.js`, `MySQL`, `Tailwind CSS`, `REST APIs`).
+- **Companies:** 5 companies (4 verified, 1 pending verification) linked to Employers.
+- **Candidate Profiles:** 20 profiles with 3–6 attached `candidate_skill` records each (`is_open_to_work` mix).
+- **Opportunities:** 15 opportunities across `published`, `draft`, and `closed` statuses, each tagged with 2–5 `opportunity_skill` records.
+- **Applications & Histories:** 30+ applications distributed across `applied`, `shortlisted`, `interview`, `offered`, and `rejected`, each with corresponding immutable `application_status_histories` rows.
