@@ -1,21 +1,26 @@
-## Summary
+## Task ID & Scope
+- **Task ID:** 
+- **Mandatory Scope:** 
+- **Stretch Scope (if any):** 
 
+## Summary
 <!-- Briefly describe what this PR does and why -->
 
-## Changes Made
-
--
+## Architecture / Schema Changes
+- 
 
 ## Environment & Stack (if applicable)
-
 - PHP:
 - Laravel:
 - Node:
 - Database:
 
-## Checklist
+## Verification Evidence
+- `composer ci:check` / `composer test` output:
+- Screenshot / Postman output (if applicable):
 
-- [ ] `composer install` completes without errors
-- [ ] `npm install && npm run build` completes without errors
-- [ ] No secrets, `.env`, `vendor/`, or `node_modules/` committed
-- [ ] Tests and lint checks pass (`composer test` / `npm run check`)
+## Security & Quality Checklist
+- [ ] Input validation added (`FormRequest` / validation rules)
+- [ ] Authorization / `Policy` checks verified
+- [ ] Zero secrets, `.env`, `vendor/`, or `node_modules/` committed
+- [ ] `npm run check` / `composer lint:check` passes cleanly
