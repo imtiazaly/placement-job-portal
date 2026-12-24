@@ -46,9 +46,9 @@ class CompanyService
 
         while (
             Company::query()
-            ->where('slug', $slug)
-            ->when($ignoreId !== null, fn($q) => $q->where('id', '!=', $ignoreId))
-            ->exists()
+                ->where('slug', $slug)
+                ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
         ) {
             $slug = "{$base}-{$counter}";
             $counter++;

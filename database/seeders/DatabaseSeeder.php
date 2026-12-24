@@ -66,7 +66,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $skillNames = ['PHP', 'Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS', 'TypeScript'];
-        $skills = collect($skillNames)->map(fn(string $name): Skill => Skill::query()->create([
+        $skills = collect($skillNames)->map(fn (string $name): Skill => Skill::query()->create([
             'name' => $name,
             'slug' => Str::slug($name),
         ]));
