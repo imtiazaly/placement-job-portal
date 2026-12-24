@@ -30,7 +30,7 @@ class OpportunityController extends Controller
     public function store(StoreOpportunityRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $company = Company::query()->findOrFail($validated['company_id']);
+        $company = Company::query()->findOrFail((int) $validated['company_id']);
 
         Gate::authorize('update', $company);
 
