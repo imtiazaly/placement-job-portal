@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\OpportunityStatus;
 use App\Models\Opportunity;
 use App\Models\User;
 
@@ -19,7 +20,7 @@ class OpportunityPolicy
 
     public function view(?User $user, Opportunity $opportunity): bool
     {
-        if ($opportunity->status === 'published') {
+        if ($opportunity->status === OpportunityStatus::Published) {
             return true;
         }
 

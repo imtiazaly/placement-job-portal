@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\OpportunityStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property OpportunityStatus $status
+ */
 class Opportunity extends Model
 {
     protected $fillable = [
@@ -32,6 +36,7 @@ class Opportunity extends Model
         return [
             'salary_min' => 'integer',
             'salary_max' => 'integer',
+            'status' => OpportunityStatus::class,
             'deadline_at' => 'date',
         ];
     }
@@ -67,7 +72,7 @@ class Opportunity extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', 'published')
+        return $query->where('status', OpportunityStatus::Published->value)
             ->where(function (Builder $q): void {
                 $q->whereNull('deadline_at')
                     ->orWhereDate('deadline_at', '>=', now()->toDateString());
