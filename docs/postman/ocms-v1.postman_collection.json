@@ -1,0 +1,666 @@
+{
+    "info": {
+        "name": "OCMS Placement Job Portal API v1",
+        "description": "Versioned REST API v1 collection for Placement Job Portal (Sanctum Bearer Auth, API Resources, Pagination, and Error Contracts).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "email",
+            "value": "candidate@example.com",
+            "type": "string"
+        },
+        {
+            "key": "password",
+            "value": "password",
+            "type": "string"
+        },
+        {
+            "key": "company_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "opportunity_id",
+            "value": "1",
+            "type": "string"
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Login (POST /api/v1/auth/login)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Returns Bearer token and filtered user object', function () {",
+                                    "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
+                                    "    pm.expect(json.data.token_type).to.eql('Bearer');",
+                                    "    pm.expect(json.data.user).to.not.have.property('password');",
+                                    "    pm.expect(json.data.user).to.not.have.property('remember_token');",
+                                    "    pm.expect(json.data.user).to.not.have.property('two_factor_secret');",
+                                    "});",
+                                    "pm.collectionVariables.set('token', json.data.token);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"device_name\": \"postman\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "auth", "login"]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout (POST /api/v1/auth/logout)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('Logout confirmation message returned', function () {",
+                                    "    pm.expect(pm.response.json().message).to.eql('Logged out successfully.');",
+                                    "});",
+                                    "pm.collectionVariables.set('token', '');"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/logout",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "auth", "logout"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Opportunities",
+            "item": [
+                {
+                    "name": "List Opportunities (GET /api/v1/opportunities)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Paginated API Resource envelope present', function () {",
+                                    "    pm.expect(json).to.have.property('data');",
+                                    "    pm.expect(json).to.have.property('links');",
+                                    "    pm.expect(json).to.have.property('meta');",
+                                    "    pm.expect(json.meta).to.have.property('current_page');",
+                                    "    pm.expect(json.meta).to.have.property('per_page');",
+                                    "    pm.expect(json.meta).to.have.property('total');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities?per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "opportunities"],
+                            "query": [{ "key": "per_page", "value": "10" }]
+                        }
+                    }
+                },
+                {
+                    "name": "Show Opportunity (GET /api/v1/opportunities/{id})",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Opportunity wrapped in data envelope', function () {",
+                                    "    pm.expect(json.data).to.have.property('id');",
+                                    "    pm.expect(json.data).to.have.property('title');",
+                                    "    pm.expect(json.data).to.have.property('status');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}",
+                            "host": ["{{base_url}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "opportunities",
+                                "{{opportunity_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Opportunity (POST /api/v1/opportunities)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 201', function () {",
+                                    "    pm.response.to.have.status(201);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Created opportunity returned in data envelope', function () {",
+                                    "    pm.expect(json.data).to.have.property('id');",
+                                    "    pm.expect(json.data.title).to.eql('Backend Engineer');",
+                                    "});",
+                                    "pm.collectionVariables.set('opportunity_id', json.data.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"company_id\": {{company_id}},\n  \"title\": \"Backend Engineer\",\n  \"description\": \"Build scalable Laravel REST APIs.\",\n  \"type\": \"full_time\",\n  \"work_mode\": \"remote\",\n  \"location\": \"Remote\",\n  \"salary_min\": 120000,\n  \"salary_max\": 180000,\n  \"status\": \"published\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "opportunities"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Opportunity (PUT /api/v1/opportunities/{id})",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('Updated title returned', function () {",
+                                    "    pm.expect(pm.response.json().data.title).to.eql('Senior Backend Engineer');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Senior Backend Engineer\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}",
+                            "host": ["{{base_url}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "opportunities",
+                                "{{opportunity_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Opportunity (DELETE /api/v1/opportunities/{id})",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 204', function () {",
+                                    "    pm.response.to.have.status(204);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}",
+                            "host": ["{{base_url}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "opportunities",
+                                "{{opportunity_id}}"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Candidate Profile",
+            "item": [
+                {
+                    "name": "Get Candidate Profile (GET /api/v1/candidate/profile)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200 or 404 (if not yet created)', function () {",
+                                    "    pm.expect([200, 404]).to.include(pm.response.code);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/candidate/profile",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "candidate", "profile"]
+                        }
+                    }
+                },
+                {
+                    "name": "Upsert Candidate Profile (PUT /api/v1/candidate/profile)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200 (update) or 201 (create)', function () {",
+                                    "    pm.expect([200, 201]).to.include(pm.response.code);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Profile wrapped in data envelope', function () {",
+                                    "    pm.expect(json.data).to.have.property('user_id');",
+                                    "    pm.expect(json.data).to.have.property('headline');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"headline\": \"Full-Stack Developer (Laravel + Vue)\",\n  \"bio\": \"Building clean REST APIs and modern web apps.\",\n  \"experience_years\": 1,\n  \"location\": \"Karachi\",\n  \"resume_url\": \"https://example.com/resume.pdf\",\n  \"is_open_to_work\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/candidate/profile",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "candidate", "profile"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Applications",
+            "item": [
+                {
+                    "name": "Apply to Opportunity (POST /api/v1/opportunities/{id}/apply)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 201', function () {",
+                                    "    pm.response.to.have.status(201);",
+                                    "});",
+                                    "pm.test('Application status defaults to applied', function () {",
+                                    "    pm.expect(pm.response.json().data.status).to.eql('applied');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"cover_note\": \"Excited to apply for this opportunity.\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/apply",
+                            "host": ["{{base_url}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "opportunities",
+                                "{{opportunity_id}}",
+                                "apply"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Duplicate Apply Conflict (409)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 409 Conflict', function () {",
+                                    "    pm.response.to.have.status(409);",
+                                    "});",
+                                    "pm.test('Conflict error message returned', function () {",
+                                    "    pm.expect(pm.response.json().message).to.eql('You have already applied to this opportunity.');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"cover_note\": \"Duplicate application attempt.\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/apply",
+                            "host": ["{{base_url}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "opportunities",
+                                "{{opportunity_id}}",
+                                "apply"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "List Applications (GET /api/v1/applications)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Paginated envelope present', function () {",
+                                    "    pm.expect(json).to.have.property('data');",
+                                    "    pm.expect(json).to.have.property('links');",
+                                    "    pm.expect(json).to.have.property('meta');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/applications",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "applications"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Error Contract Tests",
+            "item": [
+                {
+                    "name": "Invalid Login (401)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"password\": \"wrong-password\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "auth", "login"]
+                        }
+                    }
+                },
+                {
+                    "name": "Login Validation Error (422)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', function () {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "pm.test('Validation errors object returned', function () {",
+                                    "    pm.expect(pm.response.json()).to.have.property('errors');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/auth/login",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "auth", "login"]
+                        }
+                    }
+                },
+                {
+                    "name": "Unauthenticated Protected Route (401)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/applications",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "applications"]
+                        }
+                    }
+                },
+                {
+                    "name": "Opportunity Not Found (404)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 404', function () {",
+                                    "    pm.response.to.have.status(404);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/opportunities/999999",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "opportunities", "999999"]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
