@@ -16,69 +16,69 @@ use Illuminate\Support\Facades\Gate;
 
 class OpportunityController extends Controller
 {
-  public function __construct(
-    private readonly OpportunityService $opportunityService,
-  ) {}
+    public function __construct(
+        private readonly OpportunityService $opportunityService,
+    ) {}
 
-  public function index(Request $request): AnonymousResourceCollection
-  {
-    $perPage = min(max($request->integer('per_page', 20), 1), 50);
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $perPage = min(max($request->integer('per_page', 20), 1), 50);
 
-    $opportunities = Opportunity::query()
-      ->active()
-      ->with([
-        'company:id,owner_id,name,slug,industry,website,location,description,is_verified',
-        'skills:id,name,slug',
-      ])
-      ->latest()
-      ->paginate($perPage);
+        $opportunities = Opportunity::query()
+            ->active()
+            ->with([
+                'company:id,owner_id,name,slug,industry,website,location,description,is_verified',
+                'skills:id,name,slug',
+            ])
+            ->latest()
+            ->paginate($perPage);
 
-    return OpportunityResource::collection($opportunities);
-  }
+        return OpportunityResource::collection($opportunities);
+    }
 
-  public function store(StoreOpportunityRequest $request): JsonResponse
-  {
-    $validated = $request->validated();
-    $company = Company::query()->findOrFail((int) $validated['company_id']);
+    public function store(StoreOpportunityRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+        $company = Company::query()->findOrFail((int) $validated['company_id']);
 
-    Gate::authorize('update', $company);
+        Gate::authorize('update', $company);
 
-    $opportunity = $this->opportunityService->create($company, $validated);
+        $opportunity = $this->opportunityService->create($company, $validated);
 
-    return (new OpportunityResource($opportunity))
-      ->response()
-      ->setStatusCode(201);
-  }
+        return (new OpportunityResource($opportunity))
+            ->response()
+            ->setStatusCode(201);
+    }
 
-  public function show(Opportunity $opportunity): OpportunityResource
-  {
-    $opportunity->loadMissing([
-      'company:id,owner_id,name,slug,industry,website,location,description,is_verified',
-      'skills:id,name,slug',
-    ]);
+    public function show(Opportunity $opportunity): OpportunityResource
+    {
+        $opportunity->loadMissing([
+            'company:id,owner_id,name,slug,industry,website,location,description,is_verified',
+            'skills:id,name,slug',
+        ]);
 
-    Gate::authorize('view', $opportunity);
+        Gate::authorize('view', $opportunity);
 
-    return new OpportunityResource($opportunity);
-  }
+        return new OpportunityResource($opportunity);
+    }
 
-  public function update(UpdateOpportunityRequest $request, Opportunity $opportunity): OpportunityResource
-  {
-    $updated = $this->opportunityService->update(
-      $opportunity,
-      $request->validated(),
-    );
+    public function update(UpdateOpportunityRequest $request, Opportunity $opportunity): OpportunityResource
+    {
+        $updated = $this->opportunityService->update(
+            $opportunity,
+            $request->validated(),
+        );
 
-    return new OpportunityResource($updated);
-  }
+        return new OpportunityResource($updated);
+    }
 
-  public function destroy(Opportunity $opportunity): JsonResponse
-  {
-    $opportunity->loadMissing('company');
-    Gate::authorize('delete', $opportunity);
+    public function destroy(Opportunity $opportunity): JsonResponse
+    {
+        $opportunity->loadMissing('company');
+        Gate::authorize('delete', $opportunity);
 
-    $this->opportunityService->delete($opportunity);
+        $this->opportunityService->delete($opportunity);
 
-    return response()->json(null, 204);
-  }
+        return response()->json(null, 204);
+    }
 }

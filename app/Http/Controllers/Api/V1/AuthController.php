@@ -13,38 +13,38 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-  public function login(LoginRequest $request): JsonResponse
-  {
-    $user = User::query()->where('email', $request->string('email')->toString())->first();
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $user = User::query()->where('email', $request->string('email')->toString())->first();
 
-    if (! $user || ! Hash::check($request->string('password')->toString(), $user->password)) {
-      return response()->json([
-        'message' => 'Invalid credentials.',
-      ], 401);
+        if (! $user || ! Hash::check($request->string('password')->toString(), $user->password)) {
+            return response()->json([
+                'message' => 'Invalid credentials.',
+            ], 401);
+        }
+
+        $deviceName = $request->string('device_name')->toString() ?: 'api-token';
+        $token = $user->createToken($deviceName)->plainTextToken;
+
+        return response()->json([
+            'data' => [
+                'token' => $token,
+                'token_type' => 'Bearer',
+                'user' => new UserResource($user),
+            ],
+        ]);
     }
 
-    $deviceName = $request->string('device_name')->toString() ?: 'api-token';
-    $token = $user->createToken($deviceName)->plainTextToken;
+    public function logout(Request $request): JsonResponse
+    {
+        $token = $request->user()?->currentAccessToken();
 
-    return response()->json([
-      'data' => [
-        'token' => $token,
-        'token_type' => 'Bearer',
-        'user' => new UserResource($user),
-      ],
-    ]);
-  }
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
-  public function logout(Request $request): JsonResponse
-  {
-    $token = $request->user()?->currentAccessToken();
-
-    if ($token instanceof PersonalAccessToken) {
-      $token->delete();
+        return response()->json([
+            'message' => 'Logged out successfully.',
+        ]);
     }
-
-    return response()->json([
-      'message' => 'Logged out successfully.',
-    ]);
-  }
 }
