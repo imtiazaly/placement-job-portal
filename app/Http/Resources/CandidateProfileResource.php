@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\CandidateProfile;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,11 +28,15 @@ class CandidateProfileResource extends JsonResource
             'location' => $this->location,
             'resume_url' => $this->resume_url,
             'is_open_to_work' => $this->is_open_to_work,
-            'skills' => $this->whenLoaded('skills', fn () => $this->skills->map(fn ($skill) => [
-                'id' => $skill->id,
-                'name' => $skill->name,
-                'proficiency' => $skill->pivot?->proficiency,
-            ])),
+            'skills' => $this->whenLoaded('skills', fn () => $this->skills->map(function ($skill): array {
+                $pivot = $skill->relationLoaded('pivot') ? $skill->getRelation('pivot') : null;
+
+                return [
+                    'id' => $skill->id,
+                    'name' => $skill->name,
+                    'proficiency' => $pivot instanceof Pivot ? $pivot->getAttribute('proficiency') : null,
+                ];
+            })),
             'user' => new UserResource($this->whenLoaded('user')),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
