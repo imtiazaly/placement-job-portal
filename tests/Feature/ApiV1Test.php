@@ -141,6 +141,8 @@ class ApiV1Test extends TestCase
       ->postJson('/api/v1/opportunities', $payload)
       ->assertStatus(403);
 
+    $this->app['auth']->forgetGuards();
+
     $createResponse = $this->withHeader('Authorization', "Bearer {$employerToken}")
       ->postJson('/api/v1/opportunities', $payload)
       ->assertStatus(201)
@@ -185,6 +187,7 @@ class ApiV1Test extends TestCase
       ->getJson('/api/v1/candidate/profile')
       ->assertStatus(404);
 
+    // First PUT creates the profile (201 Created)
     $this->withHeader('Authorization', "Bearer {$token}")
       ->putJson('/api/v1/candidate/profile', [
         'headline' => 'Full-Stack Developer',
@@ -192,8 +195,16 @@ class ApiV1Test extends TestCase
         'location' => 'Karachi',
         'is_open_to_work' => true,
       ])
-      ->assertOk()
+      ->assertStatus(201)
       ->assertJsonPath('data.headline', 'Full-Stack Developer');
+
+    // Second PUT updates the profile (200 OK)
+    $this->withHeader('Authorization', "Bearer {$token}")
+      ->putJson('/api/v1/candidate/profile', [
+        'headline' => 'Senior Full-Stack Developer',
+      ])
+      ->assertOk()
+      ->assertJsonPath('data.headline', 'Senior Full-Stack Developer');
 
     $this->withHeader('Authorization', "Bearer {$token}")
       ->postJson("/api/v1/opportunities/{$opportunity->id}/apply", [
