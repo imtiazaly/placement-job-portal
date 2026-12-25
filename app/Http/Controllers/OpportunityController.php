@@ -20,7 +20,10 @@ class OpportunityController extends Controller
     {
         $opportunities = Opportunity::query()
             ->active()
-            ->with(['company', 'skills'])
+            ->with([
+                'company:id,owner_id,name,slug,is_verified',
+                'skills:id,name,slug',
+            ])
             ->latest()
             ->paginate(20);
 
@@ -43,7 +46,10 @@ class OpportunityController extends Controller
 
     public function show(Opportunity $opportunity): JsonResponse
     {
-        $opportunity->loadMissing(['company', 'skills']);
+        $opportunity->loadMissing([
+            'company:id,owner_id,name,slug,is_verified',
+            'skills:id,name,slug',
+        ]);
         Gate::authorize('view', $opportunity);
 
         return response()->json([
