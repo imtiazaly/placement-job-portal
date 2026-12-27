@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\OpportunityStatus;
+use App\Models\Application;
 use App\Models\Company;
 use App\Models\Opportunity;
 use App\Models\User;
@@ -70,6 +72,27 @@ class ApiV1Test extends TestCase
             ->assertJsonValidationErrors(['email', 'password']);
     }
 
+    public function test_login_is_rate_limited_after_five_attempts(): void
+    {
+        User::factory()->create([
+            'email' => 'candidate@example.com',
+            'password' => 'correct-password',
+            'role' => 'candidate',
+        ]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/v1/auth/login', [
+                'email' => 'candidate@example.com',
+                'password' => 'wrong-password',
+            ])->assertStatus(401);
+        }
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'candidate@example.com',
+            'password' => 'wrong-password',
+        ])->assertStatus(429);
+    }
+
     public function test_protected_routes_require_sanctum_token(): void
     {
         $this->postJson('/api/v1/auth/logout')->assertStatus(401);
@@ -113,6 +136,55 @@ class ApiV1Test extends TestCase
 
         $this->getJson('/api/v1/opportunities/999999')
             ->assertStatus(404);
+    }
+
+    public function test_public_opportunities_support_query_filters(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer']);
+        $company = Company::query()->create([
+            'owner_id' => $employer->id,
+            'name' => 'Filter Corp',
+            'slug' => 'filter-corp',
+        ]);
+
+        $matching = Opportunity::query()->create([
+            'company_id' => $company->id,
+            'title' => 'Laravel Backend Intern',
+            'slug' => 'laravel-backend-intern',
+            'description' => 'Build REST APIs in Karachi.',
+            'type' => 'internship',
+            'work_mode' => 'remote',
+            'location' => 'Karachi',
+            'status' => OpportunityStatus::Published,
+        ]);
+
+        Opportunity::query()->create([
+            'company_id' => $company->id,
+            'title' => 'React Frontend Engineer',
+            'slug' => 'react-frontend-engineer',
+            'description' => 'Build UI components in Lahore.',
+            'type' => 'full_time',
+            'work_mode' => 'onsite',
+            'location' => 'Lahore',
+            'status' => OpportunityStatus::Published,
+        ]);
+
+        // Draft matching same search must NOT leak
+        Opportunity::query()->create([
+            'company_id' => $company->id,
+            'title' => 'Draft Laravel Intern',
+            'slug' => 'draft-laravel-intern',
+            'description' => 'Internal draft.',
+            'type' => 'internship',
+            'work_mode' => 'remote',
+            'location' => 'Karachi',
+            'status' => OpportunityStatus::Draft,
+        ]);
+
+        $this->getJson('/api/v1/opportunities?search=Laravel&city=Karachi&type=internship&work_mode=remote')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $matching->id);
     }
 
     public function test_employer_can_crud_opportunity_and_candidate_gets_403(): void
@@ -233,5 +305,78 @@ class ApiV1Test extends TestCase
                 'links',
                 'meta',
             ]);
+    }
+
+    public function test_owning_employer_can_update_application_status_and_records_history(): void
+    {
+        $owner = User::factory()->create(['role' => 'employer']);
+        $otherEmployer = User::factory()->create(['role' => 'employer']);
+        $candidate = User::factory()->create(['role' => 'candidate']);
+
+        $company = Company::query()->create([
+            'owner_id' => $owner->id,
+            'name' => 'Delta Systems',
+            'slug' => 'delta-systems',
+        ]);
+        $opportunity = Opportunity::query()->create([
+            'company_id' => $company->id,
+            'title' => 'QA Automation Intern',
+            'slug' => 'qa-automation-intern',
+            'description' => 'Write API and E2E tests.',
+            'type' => 'internship',
+            'work_mode' => 'remote',
+            'status' => OpportunityStatus::Published,
+        ]);
+        $application = Application::query()->create([
+            'opportunity_id' => $opportunity->id,
+            'candidate_id' => $candidate->id,
+            'status' => ApplicationStatus::Applied,
+        ]);
+
+        $ownerToken = $owner->createToken('test')->plainTextToken;
+        $otherEmployerToken = $otherEmployer->createToken('test')->plainTextToken;
+        $candidateToken = $candidate->createToken('test')->plainTextToken;
+
+        // Candidate gets 403
+        $this->withHeader('Authorization', "Bearer {$candidateToken}")
+            ->patchJson("/api/v1/applications/{$application->id}/status", [
+                'status' => 'shortlisted',
+            ])
+            ->assertStatus(403);
+
+        // Non-owning employer gets 403
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$otherEmployerToken}")
+            ->patchJson("/api/v1/applications/{$application->id}/status", [
+                'status' => 'shortlisted',
+            ])
+            ->assertStatus(403);
+
+        // Invalid status gets 422
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$ownerToken}")
+            ->patchJson("/api/v1/applications/{$application->id}/status", [
+                'status' => 'hired_invalid',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['status']);
+
+        // Owning employer updates status -> 200 OK + history log
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$ownerToken}")
+            ->patchJson("/api/v1/applications/{$application->id}/status", [
+                'status' => 'shortlisted',
+                'note' => 'Strong portfolio and API skills.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'shortlisted');
+
+        $this->assertDatabaseHas('application_status_histories', [
+            'application_id' => $application->id,
+            'from_status' => 'applied',
+            'to_status' => 'shortlisted',
+            'changed_by' => $owner->id,
+            'note' => 'Strong portfolio and API skills.',
+        ]);
     }
 }
