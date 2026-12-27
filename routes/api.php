@@ -7,8 +7,10 @@ use App\Http\Controllers\Api\V1\OpportunityController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
-    // Public Auth
-    Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
+    // Public Auth (throttled: 5 requests per minute)
+    Route::post('auth/login', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('auth.login');
 
     // Public Opportunities
     Route::get('opportunities', [OpportunityController::class, 'index'])->name('opportunities.index');
@@ -33,6 +35,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('opportunities', [OpportunityController::class, 'store'])->name('opportunities.store');
             Route::put('opportunities/{opportunity}', [OpportunityController::class, 'update'])->name('opportunities.update');
             Route::delete('opportunities/{opportunity}', [OpportunityController::class, 'destroy'])->name('opportunities.destroy');
+            Route::patch('applications/{application}/status', [ApplicationController::class, 'updateStatus'])->name('applications.status.update');
         });
     });
 });
