@@ -24,14 +24,29 @@ class OpportunityController extends Controller
     {
         $perPage = min(max($request->integer('per_page', 20), 1), 50);
 
+        $search = trim($request->string('search')->toString());
+        $city = trim($request->string('city')->toString());
+        $type = trim($request->string('type')->toString());
+        $workMode = trim($request->string('work_mode')->toString());
+
         $opportunities = Opportunity::query()
             ->active()
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($q) use ($search): void {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->when($city !== '', fn ($query) => $query->where('location', 'like', "%{$city}%"))
+            ->when($type !== '', fn ($query) => $query->where('type', $type))
+            ->when($workMode !== '', fn ($query) => $query->where('work_mode', $workMode))
             ->with([
                 'company:id,owner_id,name,slug,industry,website,location,description,is_verified',
                 'skills:id,name,slug',
             ])
             ->latest()
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
 
         return OpportunityResource::collection($opportunities);
     }

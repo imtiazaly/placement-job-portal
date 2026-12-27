@@ -1,7 +1,7 @@
 {
     "info": {
         "name": "OCMS Placement Job Portal API v1",
-        "description": "Versioned REST API v1 collection for Placement Job Portal (Sanctum Bearer Auth, API Resources, Pagination, and Error Contracts).",
+        "description": "Versioned REST API v1 collection for Placement Job Portal (Sanctum Bearer Auth, API Resources, Pagination, Filters, Rate Limiting, and Error Contracts).",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "variable": [
@@ -32,6 +32,11 @@
         },
         {
             "key": "opportunity_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "application_id",
             "value": "1",
             "type": "string"
         }
@@ -75,6 +80,7 @@
                         }
                     ],
                     "request": {
+                        "description": "Rate limited to 5 requests per minute (throttle:5,1). Exceeding the limit returns 429 Too Many Requests.",
                         "auth": {
                             "type": "noauth"
                         },
@@ -167,7 +173,29 @@
                             "raw": "{{base_url}}/api/v1/opportunities?per_page=10",
                             "host": ["{{base_url}}"],
                             "path": ["api", "v1", "opportunities"],
-                            "query": [{ "key": "per_page", "value": "10" }]
+                            "query": [
+                                { "key": "per_page", "value": "10" },
+                                {
+                                    "key": "search",
+                                    "value": "Laravel",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "city",
+                                    "value": "Karachi",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "type",
+                                    "value": "internship",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "work_mode",
+                                    "value": "remote",
+                                    "disabled": true
+                                }
+                            ]
                         }
                     }
                 },
@@ -414,9 +442,11 @@
                                     "pm.test('Status code is 201', function () {",
                                     "    pm.response.to.have.status(201);",
                                     "});",
+                                    "const json = pm.response.json();",
                                     "pm.test('Application status defaults to applied', function () {",
-                                    "    pm.expect(pm.response.json().data.status).to.eql('applied');",
-                                    "});"
+                                    "    pm.expect(json.data.status).to.eql('applied');",
+                                    "});",
+                                    "pm.collectionVariables.set('application_id', json.data.id);"
                                 ]
                             }
                         }
@@ -521,6 +551,51 @@
                             "raw": "{{base_url}}/api/v1/applications",
                             "host": ["{{base_url}}"],
                             "path": ["api", "v1", "applications"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Application Status (PATCH /api/v1/applications/{id}/status)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('Updated status is returned', function () {",
+                                    "    pm.expect(pm.response.json().data.status).to.eql('shortlisted');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "description": "Requires Sanctum token for the owning employer or an admin.",
+                        "method": "PATCH",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"shortlisted\",\n  \"note\": \"Strong portfolio and API skills.\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/applications/{{application_id}}/status",
+                            "host": ["{{base_url}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "applications",
+                                "{{application_id}}",
+                                "status"
+                            ]
                         }
                     }
                 }
