@@ -37,9 +37,9 @@ class OpportunityController extends Controller
                         ->orWhere('description', 'like', "%{$search}%");
                 });
             })
-            ->when($city !== '', fn($query) => $query->where('location', 'like', "%{$city}%"))
-            ->when($type !== '', fn($query) => $query->where('type', $type))
-            ->when($workMode !== '', fn($query) => $query->where('work_mode', $workMode))
+            ->when($city !== '', fn ($query) => $query->where('location', 'like', "%{$city}%"))
+            ->when($type !== '', fn ($query) => $query->where('type', $type))
+            ->when($workMode !== '', fn ($query) => $query->where('work_mode', $workMode))
             ->with([
                 'company:id,owner_id,name,slug,industry,website,location,description,is_verified',
                 'skills:id,name,slug',
