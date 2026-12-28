@@ -34,7 +34,7 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->component('Dashboard')
                     ->where('auth.user.id', $user->id)
                     ->where('auth.user.name', $user->name)
@@ -114,7 +114,7 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->component('Dashboard')
                     ->where('role', 'candidate')
                     ->where('candidateStats.profileCompleteness.completed', 4)
@@ -205,7 +205,7 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->component('Dashboard')
                     ->where('role', 'employer')
                     ->where('employerStats.companiesCount', 1)
