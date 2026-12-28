@@ -74,13 +74,16 @@ class DashboardController extends Controller
       + $statusCounts[ApplicationStatus::Interview->value]
       + $statusCounts[ApplicationStatus::Offered->value];
 
-    $recentTimeline = ApplicationStatusHistory::query()
+    $histories = ApplicationStatusHistory::query()
       ->whereHas('application', fn($query) => $query->where('candidate_id', $user->id))
       ->with(['application.opportunity.company'])
       ->latest('created_at')
       ->limit(6)
-      ->get()
-      ->map(fn(ApplicationStatusHistory $history): array => [
+      ->get();
+
+    $recentTimeline = [];
+    foreach ($histories as $history) {
+      $recentTimeline[] = [
         'id' => $history->id,
         'application_id' => $history->application_id,
         'opportunity_title' => $history->application->opportunity->title ?? 'Untitled Opportunity',
@@ -89,9 +92,8 @@ class DashboardController extends Controller
         'to_status' => $history->to_status,
         'note' => $history->note,
         'created_at' => $history->created_at?->toIso8601String(),
-      ])
-      ->values()
-      ->all();
+      ];
+    }
 
     return [
       'profileCompleteness' => $profileCompleteness,
@@ -182,22 +184,24 @@ class DashboardController extends Controller
       ->when(! $isAdmin, fn($query) => $query->where('owner_id', $user->id))
       ->count();
 
-    $recentOpportunities = (clone $opportunityBase)
+    $opportunities = (clone $opportunityBase)
       ->with('company:id,name')
       ->withCount('applications')
       ->latest()
       ->limit(5)
-      ->get()
-      ->map(fn(Opportunity $opportunity): array => [
+      ->get();
+
+    $recentOpportunities = [];
+    foreach ($opportunities as $opportunity) {
+      $recentOpportunities[] = [
         'id' => $opportunity->id,
         'title' => $opportunity->title,
         'company_name' => $opportunity->company->name ?? 'Unknown Company',
         'status' => $opportunity->status->value,
         'applications_count' => (int) ($opportunity->applications_count ?? 0),
         'deadline_at' => $opportunity->deadline_at?->toDateString(),
-      ])
-      ->values()
-      ->all();
+      ];
+    }
 
     return [
       'jobs' => [
