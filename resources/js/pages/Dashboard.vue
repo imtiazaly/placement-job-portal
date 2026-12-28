@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Head, router } from "@inertiajs/vue3";
-import { RefreshCw } from "@lucide/vue";
-import { computed, ref } from "vue";
-import CandidateDashboard from "@/components/dashboard/CandidateDashboard.vue";
-import EmployerDashboard from "@/components/dashboard/EmployerDashboard.vue";
-import AuthenticatedLayout from "@/layouts/AuthenticatedLayout.vue";
+import { Head, router } from '@inertiajs/vue3';
+import { RefreshCw } from '@lucide/vue';
+import { computed, ref } from 'vue';
+import CandidateDashboard from '@/components/dashboard/CandidateDashboard.vue';
+import EmployerDashboard from '@/components/dashboard/EmployerDashboard.vue';
+import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 import type {
     CandidateDashboardStats,
     EmployerDashboardStats,
     UserRole,
-} from "@/types";
+} from '@/types';
 
 type Props = {
     role: UserRole;
@@ -22,26 +22,26 @@ const props = defineProps<Props>();
 const isRefreshing = ref(false);
 
 const pageTitle = computed(() => {
-    if (props.role === "candidate") {
-        return "Candidate Dashboard";
+    if (props.role === 'candidate') {
+        return 'Candidate Dashboard';
     }
-    if (props.role === "admin") {
-        return "Admin Overview";
+    if (props.role === 'admin') {
+        return 'Admin Overview';
     }
-    return "Employer Dashboard";
+    return 'Employer Dashboard';
 });
 
 const pageSubtitle = computed(() => {
-    if (props.role === "candidate") {
-        return "Profile progress, applications, and latest status updates.";
+    if (props.role === 'candidate') {
+        return 'Profile progress, applications, and latest status updates.';
     }
-    return "Job listings, applicant counts, and hiring funnel summary.";
+    return 'Job listings, applicant counts, and hiring funnel summary.';
 });
 
 const refreshDashboard = () => {
     isRefreshing.value = true;
     router.reload({
-        only: ["candidateStats", "employerStats"],
+        only: ['candidateStats', 'employerStats'],
         onFinish: () => {
             isRefreshing.value = false;
         },
@@ -68,7 +68,7 @@ const refreshDashboard = () => {
                     aria-hidden="true"
                 />
                 <span class="hidden sm:inline">
-                    {{ isRefreshing ? "Refreshing..." : "Refresh" }}
+                    {{ isRefreshing ? 'Refreshing...' : 'Refresh' }}
                 </span>
             </button>
         </template>

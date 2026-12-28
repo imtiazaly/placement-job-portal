@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
+import { Link } from '@inertiajs/vue3';
 import {
     Briefcase,
     Building2,
@@ -7,12 +7,12 @@ import {
     Clock,
     Plus,
     Users,
-} from "@lucide/vue";
-import { computed } from "vue";
-import EmptyState from "@/components/dashboard/EmptyState.vue";
-import KpiCard from "@/components/dashboard/KpiCard.vue";
-import StatusBadge from "@/components/dashboard/StatusBadge.vue";
-import type { EmployerDashboardStats } from "@/types";
+} from '@lucide/vue';
+import { computed } from 'vue';
+import EmptyState from '@/components/dashboard/EmptyState.vue';
+import KpiCard from '@/components/dashboard/KpiCard.vue';
+import StatusBadge from '@/components/dashboard/StatusBadge.vue';
+import type { EmployerDashboardStats } from '@/types';
 
 type Props = {
     stats: EmployerDashboardStats;
@@ -28,34 +28,34 @@ const funnelStages = computed(() => {
 
     const items = [
         {
-            key: "applied",
-            label: "Applied",
+            key: 'applied',
+            label: 'Applied',
             count: props.stats.applicants.applied,
-            barClass: "bg-sky-500",
+            barClass: 'bg-sky-500',
         },
         {
-            key: "shortlisted",
-            label: "Shortlisted",
+            key: 'shortlisted',
+            label: 'Shortlisted',
             count: props.stats.applicants.shortlisted,
-            barClass: "bg-indigo-500",
+            barClass: 'bg-indigo-500',
         },
         {
-            key: "interview",
-            label: "Interview",
+            key: 'interview',
+            label: 'Interview',
             count: props.stats.applicants.interview,
-            barClass: "bg-amber-500",
+            barClass: 'bg-amber-500',
         },
         {
-            key: "offered",
-            label: "Offered / Hired",
+            key: 'offered',
+            label: 'Offered / Hired',
             count: props.stats.applicants.offered,
-            barClass: "bg-emerald-500",
+            barClass: 'bg-emerald-500',
         },
         {
-            key: "rejected",
-            label: "Rejected",
+            key: 'rejected',
+            label: 'Rejected',
             count: props.stats.applicants.rejected,
-            barClass: "bg-rose-500",
+            barClass: 'bg-rose-500',
         },
     ];
 
@@ -70,16 +70,16 @@ const funnelStages = computed(() => {
 
 const formatDate = (dateString: string | null): string => {
     if (!dateString) {
-        return "No deadline";
+        return 'No deadline';
     }
     const date = new Date(dateString);
     if (Number.isNaN(date.getTime())) {
         return dateString;
     }
     return date.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
     });
 };
 </script>
@@ -105,7 +105,7 @@ const formatDate = (dateString: string | null): string => {
                 </h2>
                 <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
                     Tracking {{ stats.companiesCount }}
-                    {{ stats.companiesCount === 1 ? "company" : "companies" }}
+                    {{ stats.companiesCount === 1 ? 'company' : 'companies' }}
                     and {{ stats.jobs.total }} total opportunities.
                 </p>
             </div>
@@ -266,8 +266,8 @@ const formatDate = (dateString: string | null): string => {
                                     {{ job.applications_count }}
                                     {{
                                         job.applications_count === 1
-                                            ? "applicant"
-                                            : "applicants"
+                                            ? 'applicant'
+                                            : 'applicants'
                                     }}
                                 </span>
                                 <span>{{ formatDate(job.deadline_at) }}</span>
@@ -282,9 +282,9 @@ const formatDate = (dateString: string | null): string => {
                                 <tr
                                     class="border-b border-slate-200 text-xs font-medium tracking-wide text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400"
                                 >
-                                    <th class="pb-3 pr-4">Opportunity</th>
-                                    <th class="pb-3 pr-4">Status</th>
-                                    <th class="pb-3 pr-4 text-right">
+                                    <th class="pr-4 pb-3">Opportunity</th>
+                                    <th class="pr-4 pb-3">Status</th>
+                                    <th class="pr-4 pb-3 text-right">
                                         Applicants
                                     </th>
                                     <th class="pb-3 text-right">Deadline</th>

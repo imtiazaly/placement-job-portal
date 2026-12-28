@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Component } from "vue";
+import type { Component } from 'vue';
 
-type Tone = "default" | "indigo" | "emerald" | "amber" | "sky";
+type Tone = 'default' | 'indigo' | 'emerald' | 'amber' | 'sky';
 
 type Props = {
     label: string;
@@ -13,18 +13,18 @@ type Props = {
 };
 
 withDefaults(defineProps<Props>(), {
-    tone: "default",
+    tone: 'default',
     loading: false,
 });
 
 const iconClasses: Record<Tone, string> = {
     default:
-        "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-    indigo: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300",
+        'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+    indigo: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
     emerald:
-        "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
-    amber: "bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
-    sky: "bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300",
+        'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
+    amber: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
+    sky: 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
 };
 </script>
 

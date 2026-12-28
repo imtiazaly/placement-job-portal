@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
+import { Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
     Briefcase,
@@ -8,12 +8,12 @@ import {
     FileText,
     Sparkles,
     UserCheck,
-} from "@lucide/vue";
-import { computed } from "vue";
-import EmptyState from "@/components/dashboard/EmptyState.vue";
-import KpiCard from "@/components/dashboard/KpiCard.vue";
-import StatusBadge from "@/components/dashboard/StatusBadge.vue";
-import type { CandidateDashboardStats } from "@/types";
+} from '@lucide/vue';
+import { computed } from 'vue';
+import EmptyState from '@/components/dashboard/EmptyState.vue';
+import KpiCard from '@/components/dashboard/KpiCard.vue';
+import StatusBadge from '@/components/dashboard/StatusBadge.vue';
+import type { CandidateDashboardStats } from '@/types';
 
 type Props = {
     stats: CandidateDashboardStats;
@@ -25,12 +25,12 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const statusOrder = [
-    { key: "applied", label: "Applied", barClass: "bg-sky-500" },
-    { key: "shortlisted", label: "Shortlisted", barClass: "bg-indigo-500" },
-    { key: "interview", label: "Interview", barClass: "bg-amber-500" },
-    { key: "offered", label: "Offered", barClass: "bg-emerald-500" },
-    { key: "rejected", label: "Rejected", barClass: "bg-rose-500" },
-    { key: "withdrawn", label: "Withdrawn", barClass: "bg-slate-400" },
+    { key: 'applied', label: 'Applied', barClass: 'bg-sky-500' },
+    { key: 'shortlisted', label: 'Shortlisted', barClass: 'bg-indigo-500' },
+    { key: 'interview', label: 'Interview', barClass: 'bg-amber-500' },
+    { key: 'offered', label: 'Offered', barClass: 'bg-emerald-500' },
+    { key: 'rejected', label: 'Rejected', barClass: 'bg-rose-500' },
+    { key: 'withdrawn', label: 'Withdrawn', barClass: 'bg-slate-400' },
 ];
 
 const statusBreakdown = computed(() => {
@@ -51,16 +51,16 @@ const statusBreakdown = computed(() => {
 
 const formatDate = (iso: string | null): string => {
     if (!iso) {
-        return "Just now";
+        return 'Just now';
     }
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) {
         return iso;
     }
     return date.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
     });
 };
 </script>
@@ -88,8 +88,8 @@ const formatDate = (iso: string | null): string => {
                     {{ stats.activeOpportunitiesCount }} active
                     {{
                         stats.activeOpportunitiesCount === 1
-                            ? "opportunity is"
-                            : "opportunities are"
+                            ? 'opportunity is'
+                            : 'opportunities are'
                     }}
                     currently open for applications.
                 </p>
@@ -233,8 +233,8 @@ const formatDate = (iso: string | null): string => {
                         <span>
                             {{
                                 stats.profileCompleteness.percentage === 100
-                                    ? "Review profile"
-                                    : "Complete your profile"
+                                    ? 'Review profile'
+                                    : 'Complete your profile'
                             }}
                         </span>
                         <ArrowRight class="h-4 w-4" aria-hidden="true" />

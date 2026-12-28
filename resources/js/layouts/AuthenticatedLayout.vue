@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router, usePage } from "@inertiajs/vue3";
+import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,
     Briefcase,
@@ -12,12 +12,12 @@ import {
     Settings,
     User as UserIcon,
     X,
-} from "@lucide/vue";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import AppLogo from "@/components/AppLogo.vue";
-import { dashboard, logout } from "@/routes";
-import { edit as editProfile } from "@/routes/profile";
-import type { FlashMessages, User, UserRole } from "@/types";
+} from '@lucide/vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
+import { dashboard, logout } from '@/routes';
+import { edit as editProfile } from '@/routes/profile';
+import type { FlashMessages, User, UserRole } from '@/types';
 
 type Props = {
     title?: string;
@@ -34,24 +34,24 @@ const user = computed<User | null>(
     () => (page.props.auth as { user: User | null } | undefined)?.user ?? null,
 );
 
-const role = computed<UserRole>(() => user.value?.role ?? "candidate");
+const role = computed<UserRole>(() => user.value?.role ?? 'candidate');
 
 const roleLabel = computed<string>(() => {
     const labels: Record<UserRole, string> = {
-        candidate: "Candidate",
-        employer: "Employer",
-        admin: "Admin",
+        candidate: 'Candidate',
+        employer: 'Employer',
+        admin: 'Admin',
     };
-    return labels[role.value] ?? "Member";
+    return labels[role.value] ?? 'Member';
 });
 
 const roleBadgeClass = computed<string>(() => {
     const classes: Record<UserRole, string> = {
         candidate:
-            "bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-500/30",
+            'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-500/30',
         employer:
-            "bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30",
-        admin: "bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30",
+            'bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30',
+        admin: 'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-500/30',
     };
     return classes[role.value] ?? classes.candidate;
 });
@@ -61,20 +61,20 @@ const flash = computed<FlashMessages>(
 );
 
 const activeFlash = computed<{
-    type: "success" | "error" | "status";
+    type: 'success' | 'error' | 'status';
     message: string;
 } | null>(() => {
     if (dismissedFlash.value) {
         return null;
     }
     if (flash.value.error) {
-        return { type: "error", message: flash.value.error };
+        return { type: 'error', message: flash.value.error };
     }
     if (flash.value.success) {
-        return { type: "success", message: flash.value.success };
+        return { type: 'success', message: flash.value.success };
     }
     if (flash.value.status) {
-        return { type: "status", message: flash.value.status };
+        return { type: 'status', message: flash.value.status };
     }
     return null;
 });
@@ -89,40 +89,40 @@ watch(
 const navItems = computed(() => {
     const items = [
         {
-            label: "Dashboard",
+            label: 'Dashboard',
             href: dashboard().url,
             icon: LayoutGrid,
-            active: page.url.startsWith("/dashboard"),
+            active: page.url.startsWith('/dashboard'),
         },
         {
-            label: "Opportunities",
-            href: "/opportunities",
+            label: 'Opportunities',
+            href: '/opportunities',
             icon: Briefcase,
-            active: page.url.startsWith("/opportunities"),
+            active: page.url.startsWith('/opportunities'),
         },
     ];
 
-    if (role.value === "candidate") {
+    if (role.value === 'candidate') {
         items.push({
-            label: "My Profile",
-            href: "/candidate/profile",
+            label: 'My Profile',
+            href: '/candidate/profile',
             icon: UserIcon,
-            active: page.url.startsWith("/candidate/profile"),
+            active: page.url.startsWith('/candidate/profile'),
         });
     } else {
         items.push({
-            label: "Companies",
-            href: "/companies",
+            label: 'Companies',
+            href: '/companies',
             icon: Building2,
-            active: page.url.startsWith("/companies"),
+            active: page.url.startsWith('/companies'),
         });
     }
 
     items.push({
-        label: "Settings",
+        label: 'Settings',
         href: editProfile().url,
         icon: Settings,
-        active: page.url.startsWith("/settings"),
+        active: page.url.startsWith('/settings'),
     });
 
     return items;
@@ -133,7 +133,7 @@ const closeMobileMenu = () => {
 };
 
 const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && mobileMenuOpen.value) {
+    if (event.key === 'Escape' && mobileMenuOpen.value) {
         closeMobileMenu();
     }
 };
@@ -143,11 +143,11 @@ const handleLogout = () => {
 };
 
 onMounted(() => {
-    window.addEventListener("keydown", handleKeydown);
+    window.addEventListener('keydown', handleKeydown);
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener("keydown", handleKeydown);
+    window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
