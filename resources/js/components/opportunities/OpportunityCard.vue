@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
-import { BadgeCheck, Briefcase, CalendarClock, MapPin } from "@lucide/vue";
-import { computed } from "vue";
-import type { OpportunityListItem } from "@/types/opportunity";
+import { Link } from '@inertiajs/vue3';
+import { BadgeCheck, Briefcase, CalendarClock, MapPin } from '@lucide/vue';
+import { computed } from 'vue';
+import type { OpportunityListItem } from '@/types/opportunity';
 
 type Props = {
     opportunity: OpportunityListItem;
@@ -11,7 +11,7 @@ type Props = {
 const props = defineProps<Props>();
 
 const formatLabel = (value: string): string =>
-    value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+    value.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 
 const salaryRange = computed<string>(() => {
     const { salary_min: min, salary_max: max } = props.opportunity;
@@ -24,7 +24,7 @@ const salaryRange = computed<string>(() => {
     if (min) {
         return `From PKR ${min.toLocaleString()}`;
     }
-    return "Competitive salary";
+    return 'Competitive salary';
 });
 
 const deadlineLabel = computed<string | null>(() => {
@@ -36,13 +36,13 @@ const deadlineLabel = computed<string | null>(() => {
         (deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
     );
     if (diffDays < 0) {
-        return "Expired";
+        return 'Expired';
     }
     if (diffDays === 0) {
-        return "Closes today";
+        return 'Closes today';
     }
     if (diffDays === 1) {
-        return "1 day left";
+        return '1 day left';
     }
     return `${diffDays} days left`;
 });
@@ -70,7 +70,7 @@ const remainingSkillsCount = computed(() =>
                     />
                 </div>
                 <h2
-                    class="mt-1 text-base font-semibold leading-snug text-slate-900 transition group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400"
+                    class="mt-1 text-base leading-snug font-semibold text-slate-900 transition group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400"
                 >
                     <Link
                         :href="`/opportunities/${opportunity.id}`"
@@ -82,7 +82,7 @@ const remainingSkillsCount = computed(() =>
             </div>
 
             <span
-                class="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
+                class="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-600/20 ring-inset dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
             >
                 {{ formatLabel(opportunity.work_mode) }}
             </span>

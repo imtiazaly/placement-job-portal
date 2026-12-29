@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from "@inertiajs/vue3";
-import { RotateCcw, Search, SlidersHorizontal } from "@lucide/vue";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
-import AppLogo from "@/components/AppLogo.vue";
-import OpportunityCard from "@/components/opportunities/OpportunityCard.vue";
-import AuthenticatedLayout from "@/layouts/AuthenticatedLayout.vue";
-import type { User } from "@/types";
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { RotateCcw, Search, SlidersHorizontal } from '@lucide/vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
+import OpportunityCard from '@/components/opportunities/OpportunityCard.vue';
+import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
+import type { User } from '@/types';
 import type {
     OpportunityFilters,
     PaginatedOpportunities,
-} from "@/types/opportunity";
+} from '@/types/opportunity';
 
 type Props = {
     opportunities: PaginatedOpportunities;
@@ -24,38 +24,38 @@ const user = computed<User | null>(
     () => (page.props.auth as { user: User | null } | undefined)?.user ?? null,
 );
 
-const search = ref(props.filters.search ?? "");
-const workMode = ref(props.filters.work_mode ?? "all");
-const city = ref(props.filters.city ?? "all");
-const type = ref(props.filters.type ?? "all");
+const search = ref(props.filters.search ?? '');
+const workMode = ref(props.filters.work_mode ?? 'all');
+const city = ref(props.filters.city ?? 'all');
+const type = ref(props.filters.type ?? 'all');
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 const hasActiveFilters = computed<boolean>(
     () =>
-        search.value.trim() !== "" ||
-        workMode.value !== "all" ||
-        city.value !== "all" ||
-        type.value !== "all",
+        search.value.trim() !== '' ||
+        workMode.value !== 'all' ||
+        city.value !== 'all' ||
+        type.value !== 'all',
 );
 
 const applyFilters = () => {
     const params: Record<string, string> = {};
 
-    if (search.value.trim() !== "") {
+    if (search.value.trim() !== '') {
         params.search = search.value.trim();
     }
-    if (workMode.value !== "all") {
+    if (workMode.value !== 'all') {
         params.work_mode = workMode.value;
     }
-    if (city.value !== "all") {
+    if (city.value !== 'all') {
         params.city = city.value;
     }
-    if (type.value !== "all") {
+    if (type.value !== 'all') {
         params.type = type.value;
     }
 
-    router.get("/opportunities", params, {
+    router.get('/opportunities', params, {
         preserveState: true,
         preserveScroll: true,
         replace: true,
@@ -75,18 +75,18 @@ const clearFilters = () => {
     if (debounceTimer) {
         clearTimeout(debounceTimer);
     }
-    search.value = "";
-    workMode.value = "all";
-    city.value = "all";
-    type.value = "all";
-    router.get("/opportunities", {}, { preserveState: true, replace: true });
+    search.value = '';
+    workMode.value = 'all';
+    city.value = 'all';
+    type.value = 'all';
+    router.get('/opportunities', {}, { preserveState: true, replace: true });
 };
 
 const cleanPaginationLabel = (label: string): string =>
     label
-        .replace(/&laquo;/g, "«")
-        .replace(/&raquo;/g, "»")
-        .replace(/&amp;/g, "&")
+        .replace(/&laquo;/g, '«')
+        .replace(/&raquo;/g, '»')
+        .replace(/&amp;/g, '&')
         .trim();
 
 onBeforeUnmount(() => {

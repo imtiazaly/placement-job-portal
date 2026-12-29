@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
-import { FileText, Upload, X } from "@lucide/vue";
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useForm } from '@inertiajs/vue3';
+import { FileText, Upload, X } from '@lucide/vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 type Props = {
     open: boolean;
@@ -14,7 +14,7 @@ type Props = {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
-    (event: "close"): void;
+    (event: 'close'): void;
 }>();
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -24,7 +24,7 @@ const form = useForm<{
     cover_letter: string;
     resume: File | null;
 }>({
-    cover_letter: "",
+    cover_letter: '',
     resume: null,
 });
 
@@ -34,7 +34,7 @@ const resetFile = () => {
     form.resume = null;
     clientFileError.value = null;
     if (fileInputRef.value) {
-        fileInputRef.value.value = "";
+        fileInputRef.value.value = '';
     }
 };
 
@@ -42,14 +42,14 @@ const closeModal = () => {
     if (form.processing) {
         return;
     }
-    emit("close");
+    emit('close');
 };
 
 const handleFileChange = (event: Event) => {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     clientFileError.value = null;
-    form.clearErrors("resume");
+    form.clearErrors('resume');
 
     if (!file) {
         form.resume = null;
@@ -57,17 +57,17 @@ const handleFileChange = (event: Event) => {
     }
 
     const isPdf =
-        file.type === "application/pdf" ||
-        file.name.toLowerCase().endsWith(".pdf");
+        file.type === 'application/pdf' ||
+        file.name.toLowerCase().endsWith('.pdf');
 
     if (!isPdf) {
-        clientFileError.value = "Only PDF resumes are accepted.";
+        clientFileError.value = 'Only PDF resumes are accepted.';
         resetFile();
         return;
     }
 
     if (file.size > MAX_FILE_BYTES) {
-        clientFileError.value = "Your resume file must not exceed 2 MB.";
+        clientFileError.value = 'Your resume file must not exceed 2 MB.';
         resetFile();
         return;
     }
@@ -86,13 +86,13 @@ const submitApplication = () => {
         onSuccess: () => {
             form.reset();
             resetFile();
-            emit("close");
+            emit('close');
         },
     });
 };
 
 const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && props.open) {
+    if (event.key === 'Escape' && props.open) {
         closeModal();
     }
 };
@@ -107,11 +107,11 @@ watch(
 );
 
 onMounted(() => {
-    window.addEventListener("keydown", handleKeydown);
+    window.addEventListener('keydown', handleKeydown);
 });
 
 onBeforeUnmount(() => {
-    window.removeEventListener("keydown", handleKeydown);
+    window.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
@@ -236,8 +236,8 @@ onBeforeUnmount(() => {
                                         />
                                         <span>{{
                                             form.resume
-                                                ? "Replace PDF"
-                                                : "Choose PDF"
+                                                ? 'Replace PDF'
+                                                : 'Choose PDF'
                                         }}</span>
                                     </label>
                                     <input
@@ -326,8 +326,8 @@ onBeforeUnmount(() => {
                             >
                                 {{
                                     form.processing
-                                        ? "Submitting..."
-                                        : "Submit Application"
+                                        ? 'Submitting...'
+                                        : 'Submit Application'
                                 }}
                             </button>
                         </div>

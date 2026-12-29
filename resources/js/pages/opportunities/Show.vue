@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from "@inertiajs/vue3";
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     BadgeCheck,
@@ -12,16 +12,16 @@ import {
     Lock,
     MapPin,
     Wallet,
-} from "@lucide/vue";
-import { computed, ref } from "vue";
-import AppLogo from "@/components/AppLogo.vue";
-import ApplyModal from "@/components/opportunities/ApplyModal.vue";
-import AuthenticatedLayout from "@/layouts/AuthenticatedLayout.vue";
-import type { User } from "@/types";
+} from '@lucide/vue';
+import { computed, ref } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
+import ApplyModal from '@/components/opportunities/ApplyModal.vue';
+import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
+import type { User } from '@/types';
 import type {
     OpportunityApplicationState,
     OpportunityDetail,
-} from "@/types/opportunity";
+} from '@/types/opportunity';
 
 type Props = {
     opportunity: OpportunityDetail;
@@ -38,7 +38,7 @@ const user = computed<User | null>(
 const applyModalOpen = ref(false);
 
 const formatLabel = (value: string): string =>
-    value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+    value.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 
 const salaryRange = computed<string>(() => {
     const { salary_min: min, salary_max: max } = props.opportunity;
@@ -51,7 +51,7 @@ const salaryRange = computed<string>(() => {
     if (min) {
         return `From PKR ${min.toLocaleString()}`;
     }
-    return "Competitive salary";
+    return 'Competitive salary';
 });
 
 const deadlineInfo = computed<{ label: string; urgent: boolean } | null>(() => {
@@ -63,13 +63,13 @@ const deadlineInfo = computed<{ label: string; urgent: boolean } | null>(() => {
         (deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
     );
     if (diffDays < 0) {
-        return { label: "Application deadline passed", urgent: true };
+        return { label: 'Application deadline passed', urgent: true };
     }
     if (diffDays === 0) {
-        return { label: "Closes today", urgent: true };
+        return { label: 'Closes today', urgent: true };
     }
     if (diffDays === 1) {
-        return { label: "1 day remaining", urgent: true };
+        return { label: '1 day remaining', urgent: true };
     }
     return { label: `${diffDays} days remaining`, urgent: diffDays <= 5 };
 });
@@ -172,7 +172,7 @@ const preferredSkills = computed(() =>
                             </div>
 
                             <span
-                                class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
+                                class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-600/20 ring-inset dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
                             >
                                 {{ formatLabel(opportunity.work_mode) }}
                             </span>
@@ -236,7 +236,7 @@ const preferredSkills = computed(() =>
                             Role Description
                         </h2>
                         <div
-                            class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300"
+                            class="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300"
                         >
                             {{ opportunity.description }}
                         </div>
@@ -262,7 +262,7 @@ const preferredSkills = computed(() =>
                                 <span
                                     v-for="skill in requiredSkills"
                                     :key="skill.id"
-                                    class="rounded-lg bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
+                                    class="rounded-lg bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-600/20 ring-inset dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-500/30"
                                 >
                                     {{ skill.name }}
                                 </span>

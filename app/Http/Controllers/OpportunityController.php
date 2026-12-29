@@ -39,17 +39,17 @@ class OpportunityController extends Controller
                         });
                 });
             })
-            ->when($workMode !== '' && $workMode !== 'all', fn($query) => $query->where('work_mode', $workMode))
-            ->when($city !== '' && $city !== 'all', fn($query) => $query->where('location', 'like', "%{$city}%"))
-            ->when($type !== '' && $type !== 'all', fn($query) => $query->where('type', $type))
+            ->when($workMode !== '' && $workMode !== 'all', fn ($query) => $query->where('work_mode', $workMode))
+            ->when($city !== '' && $city !== 'all', fn ($query) => $query->where('location', 'like', "%{$city}%"))
+            ->when($type !== '' && $type !== 'all', fn ($query) => $query->where('type', $type))
             ->with([
-            'company:id,name,slug,location,is_verified',
+                'company:id,name,slug,location,is_verified',
                 'skills:id,name,slug',
             ])
             ->latest()
             ->paginate(9)
             ->withQueryString()
-            ->through(fn(Opportunity $opportunity): array => [
+            ->through(fn (Opportunity $opportunity): array => [
                 'id' => $opportunity->id,
                 'title' => $opportunity->title,
                 'slug' => $opportunity->slug,
@@ -67,7 +67,7 @@ class OpportunityController extends Controller
                     'is_verified' => (bool) $opportunity->company->is_verified,
                 ],
                 'skills' => $opportunity->skills
-                    ->map(fn($skill): array => [
+                    ->map(fn ($skill): array => [
                         'id' => $skill->id,
                         'name' => $skill->name,
                     ])
@@ -157,7 +157,7 @@ class OpportunityController extends Controller
                     'is_verified' => (bool) $opportunity->company->is_verified,
                 ],
                 'skills' => $opportunity->skills
-                    ->map(fn($skill): array => [
+                    ->map(fn ($skill): array => [
                         'id' => $skill->id,
                         'name' => $skill->name,
                         'is_required' => (bool) ($skill->pivot->is_required ?? true),
