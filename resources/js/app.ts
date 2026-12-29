@@ -1,29 +1,30 @@
-import { createInertiaApp } from '@inertiajs/vue3';
-import { initializeTheme } from '@/composables/useAppearance';
-import AppLayout from '@/layouts/AppLayout.vue';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { initializeFlashToast } from '@/lib/flashToast';
+import { createInertiaApp } from "@inertiajs/vue3";
+import { initializeTheme } from "@/composables/useAppearance";
+import AppLayout from "@/layouts/AppLayout.vue";
+import AuthLayout from "@/layouts/AuthLayout.vue";
+import SettingsLayout from "@/layouts/settings/Layout.vue";
+import { initializeFlashToast } from "@/lib/flashToast";
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'Welcome':
-            case name === 'Dashboard':
+            case name === "Welcome":
+            case name === "Dashboard":
+            case name.startsWith("opportunities/"):
                 return null;
-            case name.startsWith('auth/'):
+            case name.startsWith("auth/"):
                 return AuthLayout;
-            case name.startsWith('settings/'):
+            case name.startsWith("settings/"):
                 return [AppLayout, SettingsLayout];
             default:
                 return AppLayout;
         }
     },
     withApp: (app) => {
-        app.directive('focus', {
+        app.directive("focus", {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
                     el.focus();
@@ -32,7 +33,7 @@ void createInertiaApp({
         });
     },
     progress: {
-        color: '#4B5563',
+        color: "#4B5563",
     },
 });
 
