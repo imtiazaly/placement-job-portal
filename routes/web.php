@@ -3,6 +3,7 @@
 use App\Http\Controllers\CandidateProfileController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OpportunityApplicationController;
 use App\Http\Controllers\OpportunityController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('role:candidate')->group(function () {
         Route::get('candidate/profile', [CandidateProfileController::class, 'show'])->name('candidate.profile.show');
         Route::put('candidate/profile', [CandidateProfileController::class, 'upsert'])->name('candidate.profile.upsert');
+        Route::post('opportunities/{opportunity}/apply', [OpportunityApplicationController::class, 'store'])->name('opportunities.apply');
     });
 
     Route::middleware('role:employer,admin')->group(function () {
