@@ -128,8 +128,15 @@ class SearchQueuesSecurityTest extends TestCase
         $this->assertSame($employer->id, $log->actor_id);
         $this->assertSame('shortlisted', $log->metadata['to_status']);
 
+        try {
+            $log->update(['action' => 'tampered']);
+            $this->fail('Expected LogicException when updating an activity log.');
+        } catch (LogicException) {
+            // Expected: audit logs are immutable on update.
+        }
+
         $this->expectException(LogicException::class);
-        $log->update(['action' => 'tampered']);
+        $log->delete();
     }
 
     public function test_opportunity_publish_close_and_admin_delete_create_activity_logs(): void
@@ -196,6 +203,20 @@ class SearchQueuesSecurityTest extends TestCase
         $this->postJson('/api/v1/candidate/resume', ['resume' => $invalidFile])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['resume']);
+
+        // Reject executable/active files unconditionally
+        foreach (
+            [
+                ['shell.php', 'application/x-httpd-php'],
+                ['payload.html', 'text/html'],
+                ['xss.svg', 'image/svg+xml'],
+            ] as [$filename, $mimeType]
+        ) {
+            $maliciousFile = UploadedFile::fake()->create($filename, 10, $mimeType);
+            $this->postJson('/api/v1/candidate/resume', ['resume' => $maliciousFile])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['resume']);
+        }
 
         // Reject file larger than 5MB (5121 KB)
         $oversizedFile = UploadedFile::fake()->create('big.pdf', 5121, 'application/pdf');
