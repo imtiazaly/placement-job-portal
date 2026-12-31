@@ -2,13 +2,20 @@
 
 namespace App\Services;
 
+use App\Enums\OpportunityStatus;
 use App\Models\Company;
 use App\Models\Opportunity;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class OpportunityService
 {
+    public function __construct(
+        private readonly ActivityLogger $activityLogger,
+    ) {}
+
     /**
      * Create a new opportunity for a company and sync optional skills.
      *
@@ -30,6 +37,20 @@ class OpportunityService
                 $this->syncSkills($opportunity, $skills);
             }
 
+            if ($opportunity->status === OpportunityStatus::Published) {
+                $actor = Auth::user();
+                $this->activityLogger->log(
+                    $actor instanceof User ? $actor : null,
+                    'opportunity.published',
+                    $opportunity,
+                    [
+                        'title' => $opportunity->title,
+                        'status' => $opportunity->status->value,
+                        'moderated_by_admin' => $actor instanceof User && $actor->isAdmin(),
+                    ],
+                );
+            }
+
             return $opportunity->load(['company', 'skills']);
         });
     }
@@ -45,6 +66,8 @@ class OpportunityService
             $skills = $data['skills'] ?? null;
             unset($data['skills']);
 
+            $previousStatus = $opportunity->status->value;
+
             if (isset($data['title']) && $data['title'] !== $opportunity->title) {
                 $data['slug'] = $this->uniqueSlug((string) $data['title'], $opportunity->id);
             }
@@ -55,12 +78,51 @@ class OpportunityService
                 $this->syncSkills($opportunity, $skills);
             }
 
-            return $opportunity->refresh()->load(['company', 'skills']);
+            $opportunity->refresh();
+            $newStatus = $opportunity->status->value;
+
+            if ($newStatus !== $previousStatus) {
+                $actor = Auth::user();
+                $isAdmin = $actor instanceof User && $actor->isAdmin();
+
+                $action = match ($opportunity->status) {
+                    OpportunityStatus::Published => 'opportunity.published',
+                    OpportunityStatus::Closed => 'opportunity.closed',
+                    default => 'opportunity.status_changed',
+                };
+
+                $this->activityLogger->log(
+                    $actor instanceof User ? $actor : null,
+                    $action,
+                    $opportunity,
+                    [
+                        'from_status' => $previousStatus,
+                        'to_status' => $newStatus,
+                        'moderated_by_admin' => $isAdmin,
+                    ],
+                );
+            }
+
+            return $opportunity->load(['company', 'skills']);
         });
     }
 
     public function delete(Opportunity $opportunity): void
     {
+        $actor = Auth::user();
+        $isAdmin = $actor instanceof User && $actor->isAdmin();
+
+        $this->activityLogger->log(
+            $actor instanceof User ? $actor : null,
+            $isAdmin ? 'admin.opportunity_deleted' : 'opportunity.deleted',
+            $opportunity,
+            [
+                'title' => $opportunity->title,
+                'status' => $opportunity->status->value,
+                'moderated_by_admin' => $isAdmin,
+            ],
+        );
+
         $opportunity->delete();
     }
 

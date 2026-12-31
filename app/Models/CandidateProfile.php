@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,6 +18,8 @@ class CandidateProfile extends Model
         'experience_years',
         'location',
         'resume_url',
+        'resume_path',
+        'resume_original_name',
         'is_open_to_work',
     ];
 
@@ -48,5 +51,16 @@ class CandidateProfile extends Model
     {
         return $this->belongsToMany(Skill::class, 'candidate_skill')
             ->withPivot('proficiency');
+    }
+
+    /**
+     * Restrict queries to candidates who opted in to employer discovery.
+     *
+     * @param  Builder<CandidateProfile>  $query
+     * @return Builder<CandidateProfile>
+     */
+    public function scopeOpenToWork($query)
+    {
+        return $query->where('is_open_to_work', true);
     }
 }

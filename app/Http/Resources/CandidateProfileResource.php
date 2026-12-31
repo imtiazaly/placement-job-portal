@@ -27,6 +27,7 @@ class CandidateProfileResource extends JsonResource
             'experience_years' => $this->experience_years,
             'location' => $this->location,
             'resume_url' => $this->resume_url,
+            'has_resume' => $this->resume_path !== null,
             'is_open_to_work' => $this->is_open_to_work,
             'skills' => $this->whenLoaded('skills', fn () => $this->skills->map(function ($skill): array {
                 $pivot = $skill->relationLoaded('pivot') ? $skill->getRelation('pivot') : null;
