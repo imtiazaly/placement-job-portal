@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Application;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -40,12 +41,13 @@ class ApplicationStatusChangedNotification extends Notification implements Shoul
 
     public function toMail(object $notifiable): MailMessage
     {
-        $title = $this->application->opportunity?->title ?? 'your application';
-        $company = $this->application->opportunity?->company?->name ?? 'the employer';
+        $title = $this->application->opportunity->title ?? 'your application';
+        $company = $this->application->opportunity->company->name ?? 'the employer';
+        $name = $notifiable instanceof User ? $notifiable->name : 'there';
 
         $mail = (new MailMessage)
             ->subject("Application Status Update: {$title}")
-            ->greeting("Hello {$notifiable->name},")
+            ->greeting("Hello {$name},")
             ->line("Your application for **{$title}** at **{$company}** has been updated.")
             ->line("Stage changed from **{$this->fromStatus}** to **{$this->toStatus}**.");
 

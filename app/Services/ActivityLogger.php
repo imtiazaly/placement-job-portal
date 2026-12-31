@@ -26,7 +26,7 @@ class ActivityLogger
             'subject_type' => $subject->getMorphClass(),
             'subject_id' => $subject->getKey(),
             'metadata' => $metadata !== [] ? $metadata : null,
-            'ip_address' => $ipAddress ?? request()?->ip(),
+            'ip_address' => $ipAddress ?? request()->ip(),
         ]);
     }
 }
