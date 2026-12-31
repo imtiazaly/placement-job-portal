@@ -11,6 +11,7 @@ use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\Opportunity;
 use App\Notifications\ApplicationStatusChangedNotification;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,6 +20,10 @@ use Illuminate\Support\Facades\Gate;
 
 class ApplicationController extends Controller
 {
+    public function __construct(
+        private readonly ActivityLogger $activityLogger,
+    ) {}
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $user = $request->user();
@@ -106,6 +111,18 @@ class ApplicationController extends Controller
                 'note' => $validated['note'] ?? null,
                 'created_at' => now(),
             ]);
+
+            $this->activityLogger->log(
+                $user,
+                'application.status_changed',
+                $application,
+                [
+                    'from_status' => $fromStatus,
+                    'to_status' => $toStatus->value,
+                    'note' => $validated['note'] ?? null,
+                    'moderated_by_admin' => $user->isAdmin(),
+                ],
+            );
 
             $application->candidate?->notify(
                 (new ApplicationStatusChangedNotification(
