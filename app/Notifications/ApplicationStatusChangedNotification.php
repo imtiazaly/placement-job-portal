@@ -18,7 +18,7 @@ class ApplicationStatusChangedNotification extends Notification implements Shoul
     /**
      * @var array<int, int>
      */
-    public array $backoff = [10, 60, 180];
+    public array $backoff = [10, 60, 300];
 
     public int $timeout = 30;
 

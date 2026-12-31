@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CandidateProfileResource;
 use App\Models\CandidateProfile;
+use App\Models\Skill;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 
 class CandidateSearchController extends Controller
 {
@@ -25,23 +27,40 @@ class CandidateSearchController extends Controller
             ? array_values(array_filter(array_map('trim', $skillsInput)))
             : array_values(array_filter(array_map('trim', explode(',', (string) $skillsInput))));
 
-        $skillIds = array_values(array_filter($skills, static fn (string $s): bool => ctype_digit($s)));
+        $skillIds = array_values(array_map('intval', array_filter($skills, static fn (string $s): bool => ctype_digit($s))));
         $skillSlugs = array_values(array_filter($skills, static fn (string $s): bool => ! ctype_digit($s)));
+
+        if ($skillSlugs !== []) {
+            /** @var array<string, int> $skillDictionary */
+            $skillDictionary = Cache::remember(
+                'skills.dictionary',
+                now()->addHour(),
+                static fn (): array => Skill::query()->pluck('id', 'slug')->all(),
+            );
+
+            $resolvedIds = [];
+            foreach ($skillSlugs as $slug) {
+                if (isset($skillDictionary[$slug])) {
+                    $resolvedIds[] = (int) $skillDictionary[$slug];
+                }
+            }
+
+            $skillIds = array_values(array_unique([...$skillIds, ...$resolvedIds]));
+        }
 
         $candidates = CandidateProfile::query()
             ->openToWork()
-            ->when($city !== '', fn ($query) => $query->where('location', 'like', "%{$city}%"))
+            ->when($city !== '', fn ($query) => $query->where('location', 'like', "{$city}%"))
             ->when($minExperience !== null, fn ($query) => $query->where('experience_years', '>=', $minExperience))
-            ->when($skills !== [], function ($query) use ($skillIds, $skillSlugs): void {
-                $query->whereHas('skills', function ($skillQuery) use ($skillIds, $skillSlugs): void {
-                    $skillQuery->where(function ($q) use ($skillIds, $skillSlugs): void {
-                        if ($skillIds !== []) {
-                            $q->whereIn('skills.id', $skillIds);
-                        }
-                        if ($skillSlugs !== []) {
-                            $q->orWhereIn('skills.slug', $skillSlugs);
-                        }
-                    });
+            ->when($skills !== [], function ($query) use ($skillIds): void {
+                if ($skillIds === []) {
+                    $query->whereRaw('1 = 0');
+
+                    return;
+                }
+
+                $query->whereHas('skills', function ($skillQuery) use ($skillIds): void {
+                    $skillQuery->whereIn('candidate_skill.skill_id', $skillIds);
                 });
             })
             ->when($keyword !== '', function ($query) use ($keyword): void {
