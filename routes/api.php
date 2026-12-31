@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CandidateProfileController;
+use App\Http\Controllers\Api\V1\CandidateSearchController;
 use App\Http\Controllers\Api\V1\OpportunityController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::put('opportunities/{opportunity}', [OpportunityController::class, 'update'])->name('opportunities.update');
             Route::delete('opportunities/{opportunity}', [OpportunityController::class, 'destroy'])->name('opportunities.destroy');
             Route::patch('applications/{application}/status', [ApplicationController::class, 'updateStatus'])->name('applications.status.update');
+            Route::get('candidates', [CandidateSearchController::class, 'index'])->name('candidates.index');
         });
     });
 });
