@@ -10,6 +10,7 @@ use App\Http\Resources\ApplicationResource;
 use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\Opportunity;
+use App\Notifications\ApplicationStatusChangedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -36,7 +37,7 @@ class ApplicationController extends Controller
         if ($user->isCandidate()) {
             $query->where('candidate_id', $user->id);
         } elseif ($user->isEmployer()) {
-            $query->whereHas('opportunity.company', fn ($q) => $q->where('owner_id', $user->id));
+            $query->whereHas('opportunity.company', fn($q) => $q->where('owner_id', $user->id));
         }
 
         return ApplicationResource::collection($query->paginate($perPage));
@@ -85,7 +86,7 @@ class ApplicationController extends Controller
         $user = $request->user();
         abort_unless($user !== null, 401);
 
-        $application->loadMissing('opportunity.company');
+        $application->loadMissing(['opportunity.company', 'candidate']);
         Gate::authorize('update', $application);
 
         $validated = $request->validated();
@@ -105,6 +106,15 @@ class ApplicationController extends Controller
                 'note' => $validated['note'] ?? null,
                 'created_at' => now(),
             ]);
+
+            $application->candidate?->notify(
+                (new ApplicationStatusChangedNotification(
+                    $application,
+                    $fromStatus,
+                    $toStatus->value,
+                    $validated['note'] ?? null,
+                ))->afterCommit(),
+            );
         });
 
         $application->refresh()->load([
