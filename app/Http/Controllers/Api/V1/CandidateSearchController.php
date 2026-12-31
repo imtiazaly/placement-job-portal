@@ -25,13 +25,13 @@ class CandidateSearchController extends Controller
             ? array_values(array_filter(array_map('trim', $skillsInput)))
             : array_values(array_filter(array_map('trim', explode(',', (string) $skillsInput))));
 
-        $skillIds = array_values(array_filter($skills, static fn(string $s): bool => ctype_digit($s)));
-        $skillSlugs = array_values(array_filter($skills, static fn(string $s): bool => ! ctype_digit($s)));
+        $skillIds = array_values(array_filter($skills, static fn (string $s): bool => ctype_digit($s)));
+        $skillSlugs = array_values(array_filter($skills, static fn (string $s): bool => ! ctype_digit($s)));
 
         $candidates = CandidateProfile::query()
             ->openToWork()
-            ->when($city !== '', fn($query) => $query->where('location', 'like', "%{$city}%"))
-            ->when($minExperience !== null, fn($query) => $query->where('experience_years', '>=', $minExperience))
+            ->when($city !== '', fn ($query) => $query->where('location', 'like', "%{$city}%"))
+            ->when($minExperience !== null, fn ($query) => $query->where('experience_years', '>=', $minExperience))
             ->when($skills !== [], function ($query) use ($skillIds, $skillSlugs): void {
                 $query->whereHas('skills', function ($skillQuery) use ($skillIds, $skillSlugs): void {
                     $skillQuery->where(function ($q) use ($skillIds, $skillSlugs): void {
@@ -48,7 +48,7 @@ class CandidateSearchController extends Controller
                 $query->where(function ($q) use ($keyword): void {
                     $q->where('headline', 'like', "%{$keyword}%")
                         ->orWhere('bio', 'like', "%{$keyword}%")
-                        ->orWhereHas('user', fn($uq) => $uq->where('name', 'like', "%{$keyword}%"));
+                        ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$keyword}%"));
                 });
             })
             ->with([

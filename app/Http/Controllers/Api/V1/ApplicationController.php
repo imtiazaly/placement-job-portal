@@ -42,7 +42,7 @@ class ApplicationController extends Controller
         if ($user->isCandidate()) {
             $query->where('candidate_id', $user->id);
         } elseif ($user->isEmployer()) {
-            $query->whereHas('opportunity.company', fn($q) => $q->where('owner_id', $user->id));
+            $query->whereHas('opportunity.company', fn ($q) => $q->where('owner_id', $user->id));
         }
 
         return ApplicationResource::collection($query->paginate($perPage));

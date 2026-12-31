@@ -15,6 +15,7 @@ class OpportunityService
     public function __construct(
         private readonly ActivityLogger $activityLogger,
     ) {}
+
     /**
      * Create a new opportunity for a company and sync optional skills.
      *
@@ -147,9 +148,9 @@ class OpportunityService
 
         while (
             Opportunity::query()
-            ->where('slug', $slug)
-            ->when($ignoreId !== null, fn($q) => $q->where('id', '!=', $ignoreId))
-            ->exists()
+                ->where('slug', $slug)
+                ->when($ignoreId !== null, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
         ) {
             $slug = "{$base}-{$counter}";
             $counter++;

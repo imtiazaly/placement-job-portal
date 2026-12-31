@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -55,8 +56,8 @@ class CandidateProfile extends Model
     /**
      * Restrict queries to candidates who opted in to employer discovery.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<CandidateProfile>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<CandidateProfile>
+     * @param  Builder<CandidateProfile>  $query
+     * @return Builder<CandidateProfile>
      */
     public function scopeOpenToWork($query)
     {

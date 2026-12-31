@@ -227,7 +227,7 @@ class SearchQueuesSecurityTest extends TestCase
         $employer = User::factory()->create(['role' => 'employer']);
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $fakePath = "resumes/{$candidate->id}/" . Str::uuid() . '.pdf';
+        $fakePath = "resumes/{$candidate->id}/".Str::uuid().'.pdf';
         Storage::disk('local')->put($fakePath, '%PDF-1.4 fake content');
 
         $profile = CandidateProfile::query()->create([

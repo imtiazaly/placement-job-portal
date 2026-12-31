@@ -24,7 +24,7 @@ class ResumeController extends Controller
         $detectedExtension = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: 'pdf'));
         $extension = in_array($detectedExtension, ['pdf', 'docx'], true) ? $detectedExtension : 'pdf';
 
-        $filename = Str::uuid()->toString() . '.' . $extension;
+        $filename = Str::uuid()->toString().'.'.$extension;
         $path = $file->storeAs("resumes/{$user->id}", $filename, 'local');
 
         $profile = CandidateProfile::query()->firstOrCreate(
@@ -66,7 +66,7 @@ class ResumeController extends Controller
 
         $downloadName = is_string($candidateProfile->resume_original_name) && $candidateProfile->resume_original_name !== ''
             ? basename($candidateProfile->resume_original_name)
-            : 'resume.' . pathinfo($candidateProfile->resume_path, PATHINFO_EXTENSION);
+            : 'resume.'.pathinfo($candidateProfile->resume_path, PATHINFO_EXTENSION);
 
         return $disk->download(
             $candidateProfile->resume_path,

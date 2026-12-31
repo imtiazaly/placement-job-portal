@@ -29,7 +29,7 @@ class CandidateProfilePolicy
 
         return Application::query()
             ->where('candidate_id', $candidateProfile->user_id)
-            ->whereHas('opportunity.company', fn($q) => $q->where('owner_id', $user->id))
+            ->whereHas('opportunity.company', fn ($q) => $q->where('owner_id', $user->id))
             ->exists();
     }
 }
